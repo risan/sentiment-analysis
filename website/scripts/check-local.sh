@@ -44,6 +44,16 @@ fi
 
 failures=0
 
+# astro preview does not read the Cloudflare settings, so the package shows if Cloudflare will serve the 404 page.
+npm run cf:deploy -- --dry-run
+
+if grep -q '"notFoundHandling":"404-page"' .cloudflare/output/v1/workers/default/worker.config.json; then
+  echo "ok   Cloudflare serves the site's 404 page"
+else
+  echo "FAIL cloudflare.config.ts does not set the 404 page"
+  failures=$((failures + 1))
+fi
+
 check() {
   local path="$1" expected="$2" code
   code="$(curl -sS -m 10 -o "$body" -w '%{http_code}' "$base$path")"
