@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the site and serves it with a local Workers runtime (no login, no deploy),
+# Builds the site and serves it with astro preview,
 # then checks the pages that matter. Run from website/ with: npm run check:local
 set -euo pipefail
 
@@ -15,15 +15,15 @@ fi
 
 npm run build
 
-WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev --port "$port" >"$log" 2>&1 &
-wrangler_pid=$!
-trap 'kill "$wrangler_pid" 2>/dev/null || true; rm -f "$body" "$log"' EXIT
+node_modules/.bin/astro preview --port "$port" --ignore-lock >"$log" 2>&1 &
+server_pid=$!
+trap 'kill "$server_pid" 2>/dev/null || true; rm -f "$body" "$log"' EXIT
 
 ready=false
 
 for _ in $(seq 1 60); do
-  if ! kill -0 "$wrangler_pid" 2>/dev/null; then
-    echo "FAIL wrangler dev exited before it was ready; its log:"
+  if ! kill -0 "$server_pid" 2>/dev/null; then
+    echo "FAIL astro preview exited before it was ready; its log:"
     cat "$log"
     exit 1
   fi
@@ -37,7 +37,7 @@ for _ in $(seq 1 60); do
 done
 
 if [ "$ready" = false ]; then
-  echo "FAIL wrangler dev did not answer on port ${port} within 60 seconds; its log:"
+  echo "FAIL astro preview did not answer on port ${port} within 60 seconds; its log:"
   cat "$log"
   exit 1
 fi
@@ -62,7 +62,7 @@ check /guides/languages/ 200
 check /sitemap-index.xml 200
 check /robots.txt 200
 
-# The marker proves not_found_handling serves the site's own 404 page, not the homepage.
+# The marker proves that the build has the site's own 404 page, not the homepage.
 check /no-such-page/ 404
 
 if grep -q 'scored 0.0000 because it does not exist' "$body"; then

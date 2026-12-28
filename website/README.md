@@ -4,13 +4,13 @@ The homepage and documentation for [Sentiment Analysis for PHP](https://sentimen
 
 ## Develop
 
-Requires Node.js 22.12 or newer.
+Requires Node.js 22.19 or newer.
 
 ```bash
 npm ci
 npm run dev       # http://localhost:4321
 npm run build     # static site in dist/
-npm run preview   # serve dist/ with wrangler, like production (http://localhost:8787)
+npm run preview   # serve dist/ (http://localhost:4321)
 npm run check:local  # build, serve with a local Workers runtime, GET-check key pages and the 404
 ```
 
@@ -29,16 +29,16 @@ npm run check:local  # build, serve with a local Workers runtime, GET-check key 
 
 Deploying is a manual step: it needs your Cloudflare account.
 
-Precondition: the `risanb.com` zone is in your Cloudflare account. `wrangler.jsonc` attaches the Worker to the custom domain `sentiment-analysis.risanb.com`, and the deploy fails if that zone is not yours.
+Precondition: the `risanb.com` zone is in your Cloudflare account. `cloudflare.config.ts` attaches the Worker to the custom domain `sentiment-analysis.risanb.com`, and the deploy fails if that zone is not yours.
 
 Either:
 
 1. **Workers Builds (recommended).** In the Cloudflare dashboard, go to Workers & Pages, create a Worker from this Git repository, and set:
-   - project name: `sentiment-analysis` (must equal `name` in `wrangler.jsonc`)
+   - project name: `sentiment-analysis` (must equal `name` in `cloudflare.config.ts`)
    - production branch: `main`
    - root directory: `website`
    - build command: `npm ci && npm run build`
-   - deploy command: `npx wrangler deploy`
+   - deploy command: `npm run cf:deploy`
 
    Node 24 comes from `.node-version`. Every push to `main` then deploys.
 
@@ -46,8 +46,8 @@ Either:
 
    ```bash
    cd website
-   npx wrangler login
+   npx cf auth login
    npm run deploy
    ```
 
-Unknown URLs get the site's own 404 page (`not_found_handling: "404-page"`).
+Unknown URLs get the site's own 404 page (`notFoundHandling: '404-page'`).
